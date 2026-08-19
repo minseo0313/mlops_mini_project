@@ -1,0 +1,37 @@
+name: CI
+
+# push 마다 pytest 를 돌린다 (공통 규약 4). 원본 CSV(156MB)는 저장소에 없으므로
+# preprocess/train 은 CI에서 돌리지 않는다 — 전처리 함수 단위 테스트는 8행 합성
+# 데이터로, 통합 테스트(API→판정→로그)는 자체 합성 데이터로 작은 진짜 모델을
+# 학습해서 검증한다 (tests/test_integration_api.py 참조). 산출물 계약 테스트
+# (test_data_quality.py)는 parquet 이 없으면 스스로 skip 한다.
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 로컬 개발 환경 · Dockerfile(python:3.12.7-slim) 과 패치 버전까지 동일하게.
+      # 5주차에서 로컬(3.12.7) vs 컨테이너(3.11) 불일치를 발견했던 것과 같은
+      # 문제가 "로컬 vs CI" 사이에서 재발하지 않도록 셋을 모두 맞춘다.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.7"
+
+      - name: Install dependencies (lock 파일 기준 — 전이 의존성까지 고정)
+        run: pip install -r requirements-lock.txt
+
+      - name: Run tests
+        run: pytest -v
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t fraud-detection:ci .

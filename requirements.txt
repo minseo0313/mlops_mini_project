@@ -1,0 +1,24 @@
+# 직접 의존성 선언 (== 로 고정). 전이 의존성까지 고정한 실제 설치 대상은
+# requirements-lock.txt 를 본다 (Dockerfile / CI 모두 lock 파일로 설치한다).
+#
+# mlflow 가 pandas<3 를 요구하므로 pandas 는 2.x 계열로 고정한다.
+pandas==2.3.3
+numpy==2.3.3
+pyarrow==21.0.0
+scikit-learn==1.8.0
+lightgbm==4.7.0
+mlflow==3.15.1
+PyYAML==6.0.3
+pytest==8.3.2
+
+# 6주차 — 판정 API
+fastapi==0.141.1
+uvicorn==0.52.1
+
+# 6주차 — 모델이 실제로 쓰는 전이 의존성 (직접 import 는 안 하지만 미핀 시
+# 다른 환경에서 모델을 못 읽을 수 있다: skops 는 모델 직렬화 포맷 자체다)
+scipy==1.18.0
+skops==0.14.0
+
+# 테스트 전용 — FastAPI TestClient 가 내부적으로 사용
+httpx==0.28.1

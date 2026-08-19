@@ -1,0 +1,28 @@
+# 데이터 (원본 CSV / 전처리 산출물 모두 커밋 금지, 디렉터리 구조만 유지)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# MLflow
+mlruns/
+mlartifacts/
+*.db
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Notebook / IDE / OS
+.ipynb_checkpoints/
+.idea/
+.vscode/
+.DS_Store
+
+# 예측 로그 (런타임 산출물 — 커밋 금지)
+logs/

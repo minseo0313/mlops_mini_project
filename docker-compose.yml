@@ -1,0 +1,62 @@
+# 학습용 컨테이너(trainer)와 MLflow 서버 컨테이너(mlflow)를 분리한다.
+# tracking URI 는 MLFLOW_TRACKING_URI 환경변수로 전환 가능:
+#   기본값      : http://mlflow:5000  (컨테이너 간 통신)
+#   로컬 전환 예: MLFLOW_TRACKING_URI=file:///app/mlruns docker compose run --rm trainer
+
+services:
+  mlflow:
+    build: .
+    container_name: mlflow-server
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --default-artifact-root /mlflow/artifacts
+    environment:
+      # mlflow 3.x 는 Host 헤더를 검증해 DNS rebinding 을 막는다(기본 허용은
+      # localhost 뿐). 컨테이너 간 통신은 서비스명(mlflow)으로 오므로 명시
+      # 허용해야 trainer/api 컨테이너에서 접속할 수 있다.
+      # Host 헤더는 포트까지 포함해서 온다(예: "mlflow:5000") — 정확히 일치하거나
+      # "*" 가 들어간 패턴만 fnmatch 되므로 와일드카드로 포트를 흡수해야 한다.
+      MLFLOW_SERVER_ALLOWED_HOSTS: "mlflow:*,localhost:*,127.0.0.1:*"
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow-data:/mlflow
+
+  trainer:
+    build: .
+    container_name: fraud-trainer
+    depends_on:
+      - mlflow
+    environment:
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://mlflow:5000}
+    volumes:
+      - ./data:/app/data
+      - ./conf:/app/conf
+      - ./src:/app/src
+      - mlflow-data:/mlflow
+    # 기본은 대기 상태. 실제 실행은 아래처럼 개별 스크립트 단위로:
+    #   docker compose run --rm trainer python src/preprocess.py
+    #   docker compose run --rm trainer python src/train.py
+    #   docker compose run --rm trainer python src/evaluate.py
+    command: ["tail", "-f", "/dev/null"]
+
+  api:
+    build: .
+    container_name: fraud-api
+    depends_on:
+      - mlflow
+    environment:
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://mlflow:5000}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./conf:/app/conf
+      - ./src:/app/src
+      - ./logs:/app/logs
+    command: ["uvicorn", "src.api:app", "--host", "0.0.0.0", "--port", "8000"]
+
+volumes:
+  mlflow-data:
