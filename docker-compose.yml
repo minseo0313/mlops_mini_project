@@ -56,6 +56,11 @@ services:
       - ./conf:/app/conf
       - ./src:/app/src
       - ./logs:/app/logs
+      # mlflow 서버가 로컬 파일 경로(/mlflow/artifacts)로 아티팩트를 저장하므로,
+      # 이 컨테이너도 같은 볼륨을 봐야 모델을 읽을 수 있다 (trainer 와 동일한
+      # 이유 — "아티팩트 로컬 경로 쓰기" 실패 모드. 선택 과제인
+      # --serve-artifacts 전환 전까지는 볼륨 공유가 방어선이다).
+      - mlflow-data:/mlflow
     command: ["uvicorn", "src.api:app", "--host", "0.0.0.0", "--port", "8000"]
 
 volumes:
