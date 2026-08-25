@@ -86,10 +86,13 @@ def score_distribution_summary(scores: Sequence[float]) -> dict[str, float]:
 
 
 def psi_severity(psi: float, stable_max: float, moderate_max: float) -> str:
-    """PSI 값 -> 심각도 라벨 ("stable" / "moderate" / "major").
+    """값 -> 심각도 라벨 ("stable" / "moderate" / "major").
 
-    임계값을 인자로 받는다 — `conf/config.yaml` 의 `monitoring.psi_stable_max`
-    / `psi_moderate_max` 가 유일한 권위이고, 이 함수는 그 값을 실행만 한다.
+    이름은 PSI 용이지만 "두 컷으로 나뉘는 3단계 심각도"라는 모양 자체는
+    일반적이라, `src/retrain_trigger.py` 가 AUPRC 상대 하락률에도 같은
+    함수를 재사용한다(임계값만 `auprc_relative_drop_caution` /
+    `_major` 로 바꿔 넘김). 임계값을 인자로 받는다 — `conf/config.yaml`
+    의 값이 유일한 권위이고, 이 함수는 그 값을 실행만 한다.
     """
     if psi < stable_max:
         return "stable"
