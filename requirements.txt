@@ -25,3 +25,9 @@ scipy==1.18.0
 
 # 테스트 전용 — FastAPI TestClient 가 내부적으로 사용
 httpx==0.28.1
+
+# 7주차 — dashboard/app.py (로컬 전용 대시보드, 선택과제).
+# requirements-lock.txt / CI 에는 넣지 않는다: CI는 pytest만 돌리고
+# 대시보드는 렌더링 스모크 테스트를 로컬에서 수동으로 확인한다
+# (tests/test_dashboard_data.py 는 streamlit 없이도 순수 함수만 검증한다).
+streamlit==1.62.0
