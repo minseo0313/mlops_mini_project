@@ -107,3 +107,21 @@ serving:
   model_alias: production
   threshold_metric: valid_threshold_at_fpr5pct
   prediction_log_path: logs/predictions.jsonl
+
+# 7주차: month 7 홀드아웃 관측(src/monitor.py) 설정.
+# split.excluded_months 는 절대 바꾸지 않는다 — 이 섹션은 별도 관측 스크립트
+# 전용이며, train/valid 분할 자체는 여전히 month 7 을 거부한다(기본값 = 차단).
+#
+# psi_*, auprc_relative_drop_* 임계값은 month 7 관측치를 보기 *전에* 정한
+# 값이다 (docs/decision-rules.md 커밋이 이 파일 커밋과 함께 이루어진다).
+# 이후 관측치에 맞춰 이 값을 사후에 바꾸지 않는다 — 바꾸면 그 사실과 이유를
+# decision-log.md 에 남긴다.
+monitoring:
+  reference_split: valid          # month 6 = 드리프트 비교 기준선
+  holdout_month: 7
+  psi_bins: 10
+  report_dir: reports
+  psi_stable_max: 0.10            # PSI < 0.10: 유의미한 분포 변화 없음
+  psi_moderate_max: 0.25          # 0.10~0.25: 완만한 변화(재보정 후보). >=0.25: 큰 변화
+  auprc_relative_drop_caution: 0.15   # (baseline - 관측) / baseline. 이 미만은 정상 변동 범위
+  auprc_relative_drop_major: 0.30     # 이 이상이면 관계 변화(재학습 후보) 신호
